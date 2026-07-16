@@ -1,0 +1,37 @@
+/* Minimal album blurb in the far-left page margin, top-aligned with the
+   gallery and scrolling along with it.
+
+   The app content lives in a centered #root, so reaching the pink margin
+   *outside* that box uses a left:50% + negative margin-left "full-bleed" trick
+   (see below) rather than a hardcoded container width. */
+.description {
+  position: absolute;
+  /* Top edge aligns with the top of the (expanded) gallery, and because it's
+     absolute (not fixed) it scrolls together with the photos. */
+  top: 0;
+  /* Sit a fixed gutter (32px) in from the page's actual left edge, regardless
+     of the centered #root: 50% is the viewport center (the stack is centered),
+     minus 50vw walks back to the left edge, plus the gutter. Single property,
+     no negative-margin trick (which was pushing text off-screen). */
+  left: calc(50% - 50vw + 8 0px);
+  width: 240px;
+  text-align: left;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: rgba(0, 0, 0, 0.75);
+  white-space: pre-line;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.descriptionVisible {
+  opacity: 1;
+}
+
+/* Below this width the centered #root leaves no left margin to hold the blurb,
+   so hide it rather than overlap the photos. */
+@media (max-width: 1600px) {
+  .description {
+    display: none;
+  }
+}

@@ -1,0 +1,121 @@
+/* Default state: a stacked pile of photos. Each photo is absolutely centered
+   in the gallery, then scattered + rotated by an inline transform from the
+   component.
+
+   Hover state (.galleryExpanded): a CSS multi-column "masonry" — the same idea
+   as react-photo-album's "columns" layout. Photos keep their natural aspect
+   ratio (width fills the column, height auto) and flow down balanced columns,
+   so nothing is forced into a fixed box and nothing overlaps — vertical /
+   portrait shots included. */
+
+.gallery {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  margin-inline: auto;
+  /* Compact area to hold the pile; the page stage centers this vertically. */
+  height: 60vh;
+}
+
+.photo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px; /* card width while stacked */
+  margin: 0;
+  transition: transform 0.4s ease;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.15))
+    drop-shadow(0 10px 12px rgba(0, 0, 0, 0.22));
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto; /* keep the real aspect ratio — never cropped */
+}
+
+/* Album-name overlay, centered over the pile. The radial gradient darkens the
+   middle (for legibility) and fades to fully transparent at the edges. */
+.albumLabel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  pointer-events: none; /* let hovers fall through to the photos */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 580px;
+  height: 580px;
+  background: radial-gradient(
+    circle,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.55) 35%,
+    rgba(0, 0, 0, 0.3) 55%,
+    rgba(0, 0, 0, 0) 72%
+  );
+  transition: opacity 0.4s ease;
+}
+
+.albumLabelHidden {
+  opacity: 0;
+}
+
+.albumName {
+  color: #fff;
+  font-size: 4rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* ---- Expanded (hover): columns masonry ---- */
+.galleryExpanded {
+  height: auto;
+  column-count: 3;
+  column-gap: 16px;
+}
+
+.galleryExpanded .photo {
+  position: static;
+  width: auto; /* fill the column */
+  margin: 0 0 16px;
+  break-inside: avoid; /* don't split a photo across two columns */
+  /* Each photo fades + grows in from its own center, so the grid blooms open
+     instead of snapping in anchored at the top-left. */
+  transform-origin: center center;
+  animation: photoIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes photoIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.galleryExpanded .image {
+  transition: transform 0.3s ease;
+}
+
+.galleryExpanded .photo:hover .image {
+  transform: scale(1.03);
+}
+
+/* Fewer columns on narrow viewports so photos never get too small. */
+@media (max-width: 720px) {
+  .galleryExpanded {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 420px) {
+  .galleryExpanded {
+    column-count: 1;
+  }
+}
